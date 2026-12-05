@@ -1,0 +1,42 @@
+plugins { id 'com.android.application' }
+
+def runNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+
+android {
+    namespace 'app.pocketwise'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'app.pocketwise'
+        minSdk 26
+        targetSdk 34
+        versionCode runNumber
+        versionName "0.2." + runNumber
+    }
+
+    signingConfigs {
+        // Test-only key, committed so every build installs over the last one without losing data.
+        // Replace with a private key before publishing on Google Play.
+        test {
+            storeFile file('pocketwise-test.jks')
+            storePassword 'pocketwise'
+            keyAlias 'pocketwise'
+            keyPassword 'pocketwise'
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.test
+            minifyEnabled false
+        }
+        debug { signingConfig signingConfigs.test }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint { checkReleaseBuilds false; abortOnError false }
+}

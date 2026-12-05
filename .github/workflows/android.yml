@@ -1,0 +1,57 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build APK
+        run: |
+          set -o pipefail
+          gradle -p android assembleRelease --stacktrace --no-daemon 2>&1 | tee /tmp/build.log
+          cp android/app/build/outputs/apk/release/app-release.apk pocketwise.apk
+
+      - name: Publish APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Pocketwise for Android (latest test build)
+          prerelease: false
+          make_latest: true
+          files: pocketwise.apk
+          body: |
+            Test build ${{ github.run_number }} from commit ${{ github.sha }}.
+            Download pocketwise.apk on your Android phone and install it. Android will warn that it is not from the Play Store.
+
+      - name: Save build result
+        if: always()
+        run: |
+          echo "run=${{ github.run_number }} status=${{ job.status }} sha=${{ github.sha }}" > /tmp/result.txt
+          git config user.name "pocketwise-ci"
+          git config user.email "pocketwise-ci@users.noreply.github.com"
+          git checkout --orphan ci-logs
+          git rm -rf --cached . > /dev/null
+          cp /tmp/result.txt result.txt
+          [ -f /tmp/build.log ] && tail -n 400 /tmp/build.log > build.log || echo "no build log" > build.log
+          git add result.txt build.log
+          git commit -m "CI result ${{ github.run_number }}" > /dev/null
+          git push -f origin ci-logs

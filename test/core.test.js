@@ -164,3 +164,25 @@ test('addBill validates input', () => {
   assert.ok(C.addBill(s, { name: 'X', amount: 0, dueDay: 2 }).error);
   assert.ok(C.addBill(s, { name: 'X', amount: 10, dueDay: 40 }).error);
 });
+
+test('real UPI app notification wording', () => {
+  const cases = [['₹450 paid to Zomato', 450, 'Zomato'], ['You paid ₹120.00 to Swiggy', 120, 'Swiggy'],
+    ['Payment successful. ₹1,250 sent to Rahul Sharma', 1250, 'Rahul Sharma'], ['Money sent! ₹75 to MS RADHA STORES', 75, 'Ms Radha Stores'],
+    ['PhonePe: ₹99 paid successfully to Spotify India', 99, 'Spotify India']];
+  for (const [t, a, m] of cases) { const r = p(t, { source: 'upi' }); assert.equal(r.status, 'spend', t); assert.equal(r.txn.amount, a); assert.equal(r.txn.merchant, m); }
+  assert.equal(p('₹500 received from Amit', { source: 'upi' }).status, 'credit');
+});
+test('shared messages work on free; same notification twice is one entry', () => {
+  const sms = 'Rs.60.00 debited from A/c XX1234 on 05-12-26 to VPA chaipoint@icici (UPI Ref No 412345678901)';
+  let r = C.ingest(C.defaultState(), [{ source: 'share', text: sms, receivedAt: NOW }], { now: NOW });
+  assert.equal(r.state.txns.length, 1);
+  r = C.ingest(C.defaultState(), [{ source: 'upi', text: 'Paid ₹60 to Chai Point', receivedAt: NOW }, { source: 'upi', text: 'Paid ₹60 to Chai Point', receivedAt: NOW + 5000 }], { now: NOW });
+  assert.equal(r.state.txns.length, 1);
+});
+test('manual cash entry', () => {
+  const s = C.defaultState();
+  assert.ok(C.addManual(s, { amount: 0 }).error);
+  const r = C.addManual(s, { amount: '150', merchant: 'Auto' }, NOW);
+  assert.equal(r.txn.amount, 150); assert.equal(r.txn.instrument, 'Cash'); assert.equal(C.computeStats(r.state, NOW).spent, 150);
+  assert.equal(C.removeTxn(r.state, r.txn.id).txns.length, 0);
+});

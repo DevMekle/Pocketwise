@@ -1,2 +1,7 @@
-{ "name": "pocketwise", "version": "0.1.0", "private": true,
-  "scripts": { "test": "node --test test/core.test.js", "build": "node --test test/core.test.js" } }
+{
+  "name": "pocketwise",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": { "test": "node --test test/core.test.js", "build": "node --test test/core.test.js" },
+  "engines": { "node": ">=18" }
+}

@@ -259,6 +259,7 @@
     var now = ctx.now || Date.now(), tier = state.settings.tier, log = [];
     state = JSON.parse(JSON.stringify(state)); state.bills = state.bills || [];
     function addTxn(t, label) {
+      if (t.source === 'share') t.instrument = t.instrument === 'Bank' ? 'Bank' : t.instrument;
       if (t.direction === 'debit' && t.cardBill && state.settings.excludeCardBills) { log.push({ kind: 'excluded', msg: label + ': card bill payment, not counted (counted when the card was used)' }); return; }
       if (t.excluded) { log.push({ kind: 'excluded', msg: label + ': ' + t.excluded.replace('_', ' ') + ', not counted' }); return; }
       t.category = t.direction === 'debit' ? categorise(t.merchant, state.rules, tier, state.customCategories) : null;
@@ -273,12 +274,13 @@
     }
     function pushNew(t, label) {
       t.id = hash([t.source, t.ref, t.amount, t.ts, t.merchant].join('|'));
-      if (state.txns.some(function (e) { return e.id === t.id; })) { log.push({ kind: 'duplicate', msg: label + ': already imported' }); return; }
+      if (state.txns.some(function (e) { return e.id === t.id ||
+          (e.sources.indexOf(t.source) >= 0 && e.direction === t.direction && e.amount === t.amount && squash(e.merchant) === squash(t.merchant) && Math.abs(e.ts - t.ts) < 30000); })) { log.push({ kind: 'duplicate', msg: label + ': already imported' }); return; }
       state.txns.push(t);
       log.push({ kind: 'added', msg: label + ': ' + (t.direction === 'debit' ? 'spent ' : 'received ') + '₹' + t.amount + (t.merchant ? ' · ' + t.merchant : '') + ' (' + t.instrument + (t.category ? ', ' + t.category : ', untagged') + ')' });
     }
     items.forEach(function (it, n) {
-      var label = (it.kind === 'csv' ? 'Statement' : it.source === 'upi' ? 'UPI notification' : 'Bank SMS') + (items.length > 1 ? ' #' + (n + 1) : '');
+      var label = (it.kind === 'csv' ? 'Statement' : it.source === 'upi' ? 'UPI notification' : it.source === 'share' ? 'Shared message' : 'Bank SMS') + (items.length > 1 ? ' #' + (n + 1) : '');
       if (it.kind === 'csv') {
         var res = parseStatementCSV(it.text);
         if (res.error) { log.push({ kind: 'ignored', msg: label + ': ' + res.error }); return; }
@@ -296,7 +298,7 @@
         if ((it.receivedAt || now) < now - 30 * DAY) { log.push({ kind: 'blocked', msg: label + ': older than the 30-day free preview' }); return; }
       }
       var p = parseMessage(it.text, { source: source, receivedAt: it.receivedAt || now });
-      if (p.status === 'ignored' && p.reason === 'no_direction' && source === 'sms') {
+      if (p.status === 'ignored' && p.reason === 'no_direction' && (source === 'sms' || source === 'share')) {
         var r = parseReminder(it.text);
         if (r && !canUse(tier, 'bill_reminders')) { log.push({ kind: 'blocked', msg: label + ': ' + r.kind + ' reminder found (bill reminders are paid)' }); return; }
         if (r) { addBillTo(state, { name: r.name, amount: r.amount, kind: r.kind, recurring: false, dueDate: r.due, source: 'sms' }); log.push({ kind: 'reminder', msg: label + ': ' + r.kind + ' reminder, ' + r.name + ' ₹' + r.amount + ' due ' + r.due }); return; }
@@ -309,6 +311,20 @@
     return { state: state, log: log };
   }
 
+
+  function addManual(state, input, now) {
+    var amount = toNum(input.amount), name = String(input.merchant || '').trim();
+    if (!(amount > 0)) return { error: 'Enter an amount above ₹0.' };
+    now = now || Date.now();
+    state = JSON.parse(JSON.stringify(state));
+    var t = { direction: 'debit', amount: amount, merchant: name ? cleanMerchant(name) : 'Cash', instrument: input.cash === false ? 'Other' : 'Cash',
+      ref: '', date: input.date || iso(now), ts: now, source: 'manual', bank: '', sources: ['manual'] };
+    t.category = input.category || categorise(t.merchant, state.rules, state.settings.tier, state.customCategories);
+    t.id = hash(['manual', amount, now, t.merchant].join('|'));
+    state.txns.push(t); state.txns.sort(function (a, b) { return b.ts - a.ts; });
+    return { state: state, txn: t };
+  }
+  function removeTxn(state, id) { state = JSON.parse(JSON.stringify(state)); state.txns = state.txns.filter(function (t) { return t.id !== id; }); return state; }
   function tagTransaction(state, id, category, remember) {
     state = JSON.parse(JSON.stringify(state));
     var t = state.txns.find(function (x) { return x.id === id; });
@@ -453,7 +469,7 @@
   }
 
   return { parseMessage: parseMessage, parseStatementCSV: parseStatementCSV, parseReminder: parseReminder, ingest: ingest,
-    categorise: categorise, categoriesFor: categoriesFor, canUse: canUse, defaultState: defaultState, tagTransaction: tagTransaction, addBill: addBill, removeBill: removeBill, setBillPaid: setBillPaid, billsForCycle: billsForCycle,
+    categorise: categorise, categoriesFor: categoriesFor, canUse: canUse, defaultState: defaultState, tagTransaction: tagTransaction, addManual: addManual, removeTxn: removeTxn, addBill: addBill, removeBill: removeBill, setBillPaid: setBillPaid, billsForCycle: billsForCycle,
     computeStats: computeStats, repeatSmallSpends: repeatSmallSpends, cycleOf: cycleOf, toCSV: toCSV, sampleData: sampleData,
     sampleCSV: sampleCSV, cleanMerchant: cleanMerchant, iso: iso, FEATURES: FEATURES, FREE_CATEGORIES: FREE_CATEGORIES, PAID_CATEGORIES: PAID_CATEGORIES };
 });
