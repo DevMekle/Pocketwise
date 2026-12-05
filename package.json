@@ -1,0 +1,2 @@
+{ "name": "upi-spend-tracker-prototype", "version": "0.1.0", "private": true,
+  "scripts": { "test": "node --test test/core.test.js", "build": "node --test test/core.test.js" } }

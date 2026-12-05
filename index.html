@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spend tracker prototype</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mute:#6b6a64;--line:#e4e2da;--accent:#0f6e56;--accent-bg:#e1f5ee;--paid:#534ab7;--paid-bg:#eeedfe;--warn:#993c1d;--warn-bg:#faece7}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#21211f;--ink:#efeee8;--mute:#a3a29b;--line:#363633;--accent:#5dcaa5;--accent-bg:#0b3a2e;--paid:#afa9ec;--paid-bg:#2a2650;--warn:#f0997b;--warn-bg:#4a1b0c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:460px;margin:0 auto;padding:16px 14px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+h1{font-size:18px;font-weight:600;margin:0}h2{font-size:15px;font-weight:600;margin:0 0 8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--card)}
+.seg button{border:0;background:none;color:var(--mute);padding:5px 14px;border-radius:999px;font:inherit;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.note{font-size:13px;color:var(--mute)}
+.big{font-size:28px;font-weight:600;letter-spacing:-.5px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 4px}.bar>i{display:block;height:100%;background:var(--accent)}
+.bar.over>i{background:var(--warn)}
+.cat{display:grid;grid-template-columns:110px 1fr 70px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.cat .bar{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--mute);margin-left:4px}
+.badge.paid{background:var(--paid-bg);color:var(--paid);border-color:transparent}
+.badge.free{background:var(--accent-bg);color:var(--accent);border-color:transparent}
+.tx{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.tx:first-child{border-top:0}.tx .m{font-weight:500}.tx .a{font-weight:600;white-space:nowrap}.tx .a.cr{color:var(--accent)}
+select,input,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+textarea{width:100%;min-height:76px;resize:vertical}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border-color:var(--line)}
+.btn.paid{background:var(--paid);border-color:var(--paid);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.locked{background:var(--paid-bg);border-color:transparent;color:var(--paid)}
+.log{font-size:13px;margin:0;padding-left:18px}.log li{margin:2px 0}
+.k-added{color:var(--ink)}.k-merged{color:var(--accent)}.k-blocked{color:var(--paid)}.k-excluded,.k-ignored,.k-duplicate{color:var(--mute)}.k-reminder{color:var(--paid)}.k-kept{color:var(--warn)}
+label.f{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+label.f input[type=number]{width:120px}
+.err{color:var(--warn);font-size:13px;margin-top:4px}
+details summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
