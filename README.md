@@ -1,6 +1,6 @@
-# Spend tracker prototype
+# Pocketwise
 
-Web prototype of the capture pipeline for the UPI spend tracker: parse bank SMS, UPI app
+Web prototype of Pocketwise, a UPI spend tracker. It tests the capture pipeline: parse bank SMS, UPI app
 notifications and statement CSVs, filter noise, merge duplicates, categorise, and show a
 payday-cycle budget, with Free and Paid tiers.
 

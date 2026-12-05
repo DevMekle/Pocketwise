@@ -76,7 +76,7 @@
     var logHtml = lastLog.length ? '<div class="card"><h2>What happened</h2><ul class="log">' + lastLog.map(function (l) { return '<li class="k-' + l.kind + '">' + esc(l.msg) + '</li>'; }).join('') + '</ul></div>' : '';
 
     document.getElementById('app').innerHTML =
-      '<header><h1>Spend tracker</h1><div class="seg" role="group" aria-label="Plan"><button data-tier="free" class="' + (paid() ? '' : 'on') + '">Free</button><button data-tier="paid" class="' + (paid() ? 'on' : '') + '">Paid</button></div></header>' +
+      '<header><h1>Pocketwise</h1><div class="seg" role="group" aria-label="Plan"><button data-tier="free" class="' + (paid() ? '' : 'on') + '">Free</button><button data-tier="paid" class="' + (paid() ? 'on' : '') + '">Paid</button></div></header>' +
       '<div class="note">Prototype for testing the logic. A browser cannot read SMS or notifications, so paste messages or load samples. Everything stays in this browser.</div>' +
       '<div class="card"><div class="grid"><div><div class="note">Spent today</div><div class="big">' + inr(st.spentToday) + '</div></div><div><div class="note">You can spend per day</div><div class="big">' + inr(st.dailyAllowance) + '</div></div></div>' +
       '<div class="bar' + (st.overBudget ? ' over' : '') + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
